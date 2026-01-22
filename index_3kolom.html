@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Artha Sejahtera Komputindo — Final (3 Kolom)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{ --muted:#6b7280; --card-shadow: 0 8px 28px rgba(15,23,42,0.08); }
+    body { background: #f7f7f8; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+
+    /* Header / controls */
+    .btn { padding: .5rem 1rem; border-radius: .5rem; }
+    .muted { color: var(--muted); }
+
+    /* Card */
+    .card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #ececec; box-shadow: 0 2px 8px rgba(2,6,23,0.04); opacity: 0; transform: translateY(10px); transition: all .45s cubic-bezier(.2,.9,.2,1); }
+    .card.show { opacity: 1; transform: translateY(0); }
+    .card:hover { box-shadow: var(--card-shadow); transform: translateY(-6px); }
+
+    /* Image wrapper - contain */
+    .product-img-wrapper { display:flex; align-items:center; justify-content:center; height:220px; background:#f9fafb; }
+    .product-img { max-width:100%; max-height:100%; object-fit:contain; padding:12px; border-radius:8px; transition: transform .25s ease; }
+    .card:hover .product-img { transform: scale(1.03); }
+
+    /* Specs styling */
+    .specs { font-size: .95rem; color: #374151; font-weight: 600; line-height: 1.3; }
+
+    /* Centered grid for animation mode */
+    .centered-grid { display:flex; justify-content:center; align-items:center; min-height:55vh; gap:1.25rem; flex-wrap:wrap; }
+
+    /* Toast (center, white) */
+    .toast { position: fixed; left:50%; top:42%; transform: translate(-50%,-50%) scale(.96); background: #fff; padding: 14px 18px; border-radius: 12px; box-shadow: 0 12px 36px rgba(2,6,23,0.12); opacity:0; pointer-events:none; z-index:80; min-width: 320px; text-align:center; transition: opacity .28s ease, transform .28s ease; }
+    .toast.show { opacity:1; transform: translate(-50%,-50%) scale(1); pointer-events:auto; }
+    .toast.hide { opacity:0; transform: translate(-50%,-50%) scale(.96); }
+
+    /* Social icons */
+    .social-icons img { width:28px; height:28px; transition: transform .22s ease, box-shadow .22s ease, opacity .22s ease; }
+    .social-icons a:hover img { transform: scale(1.12); box-shadow: 0 6px 18px rgba(2,6,23,0.12); opacity: .95; }
+
+    /* Modal overlay */
+    .modal-overlay{ background: rgba(0,0,0,0.45); }
+
+    /* Small helpers */
+    .muted-xs{ color:var(--muted); font-size:.85rem; }
+    .center-text{ text-align:center; }
+  </style>
+</head>
+<body class="antialiased text-gray-800">
+  <!-- Header -->
+  <header class="bg-white border-b">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="foto/ARTHA22.png" alt="logo" class="w-10 h-10 object-cover rounded-md">
+        <div>
+          <div class="text-lg font-semibold">Artha Sejahtera</div>
+          <div class="text-sm muted">Komputindo</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="cartBtn" class="btn border border-gray-200 bg-white text-sm">Keranjang (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero / Controls -->
+  <section class="container mx-auto px-4 py-8">
+    <div class="bg-white p-6 rounded-lg border border-gray-100 flex flex-col md:flex-row items-center gap-4">
+      <div class="flex-1">
+        <h1 class="text-2xl font-bold">Katalog Produk</h1>
+        <p class="muted">Laptop, printer & aksesoris — pilih sesuai kebutuhan.</p>
+      </div>
+      <div class="w-full md:w-1/2 flex gap-2">
+        <input id="search" oninput="renderProducts()" type="search" placeholder="Cari produk atau merek..." class="w-full border border-gray-200 p-3 rounded-md" />
+        <button id="toggleModeBtn" onclick="toggleMode()" class="btn border border-gray-200 bg-white text-sm whitespace-nowrap">Mode: Normal 🔁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="container mx-auto px-4 mb-6">
+    <div class="flex flex-wrap gap-3 items-center">
+      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('all')">Semua</button>
+      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('laptop')">Laptop</button>
+      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('printer')">Printer</button>
+      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('aksesoris')">Aksesoris</button>
+
+      <select id="brandFilter" onchange="renderProducts(true)" class="ml-auto border border-gray-200 p-2 rounded-md text-sm">
+        <option value="all">Semua Merek</option>
+        <option>ASUS</option>
+        <option>ACER</option>
+        <option>AXIOO</option>
+        <option>HP</option>
+        <option>LENOVO</option>
+        <option>ADVAN</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Products Grid (3 columns) -->
+  <main class="container mx-auto px-4 pb-16">
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t">
+    <div class="container mx-auto px-4 py-8 text-sm text-center space-y-3">
+      <p class="font-semibold text-lg">Artha Sejahtera Komputindo</p>
+      <p class="muted">Alamat: Simpang Empat Banua Lima, Kabupaten Hulu Sungai Tengah, Kalimantan Selatan</p>
+      <p class="muted">Jam Operasional: Senin – Sabtu, 09.00 – 21.00 WITA</p>
+      <p class="text-blue-700 font-medium">Terima kasih telah berbelanja di toko kami! Barelaan lahh</p>
+
+      <div class="social-section mt-4">
+        <p class="font-semibold text-base mb-2">Ikuti kami:</p>
+        <div class="social-icons flex justify-center items-center gap-5">
+          <a href="https://instagram.com/artha_sejahtera" target="_blank" title="Instagram" rel="noopener">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg" style="filter: invert(36%) sepia(78%) saturate(5329%) hue-rotate(326deg) brightness(96%) contrast(94%);" alt="Instagram">
+          </a>
+          <a href="#" target="_blank" title="Facebook" rel="noopener">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/facebook.svg" style="filter: invert(35%) sepia(95%) saturate(1998%) hue-rotate(201deg) brightness(95%) contrast(90%);" alt="Facebook">
+          </a>
+          <a href="https://tiktok.com/@artha_sejahtera" target="_blank" title="TikTok" rel="noopener">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/tiktok.svg" style="filter: invert(7%) sepia(0%) saturate(7472%) hue-rotate(175deg) brightness(94%) contrast(107%);" alt="TikTok">
+          </a>
+          <a href="https://wa.me/6281254140777" target="_blank" title="WhatsApp" rel="noopener">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/whatsapp.svg" style="filter: invert(55%) sepia(93%) saturate(505%) hue-rotate(83deg) brightness(97%) contrast(92%);" alt="WhatsApp">
+          </a>
+        </div>
+      </div>
+
+      <p class="muted text-xs mt-4">&copy; 2025 Artha Sejahtera Komputindo</p>
+    </div>
+  </footer>
+  
+</body>
+</html>
