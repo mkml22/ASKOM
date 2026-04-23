@@ -1,91 +1,180 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Artha Sejahtera Komputindo — Final (3 Kolom)</title>
+  <title>Artha Sejahtera Komputindo — Final</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root{ --muted:#6b7280; --card-shadow: 0 8px 28px rgba(15,23,42,0.08); }
+    /* --- TOAST Notification --- */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #fff;
+      color: #111;
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+      transition: all .35s ease;
+      z-index: 9999;
+      font-size: 0.9rem;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .toast.success { border-left: 5px solid #22c55e; }
+    .toast.error { border-left: 5px solid #ef4444; }
+
+    /* --- 3 KOLom sejajar (utama untuk semua mode) --- */
+    .centered-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(250px, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+      justify-items: center;
+      width: 100%;
+    }
+
+    /* Responsif */
+    @media (max-width: 900px) {
+      .centered-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .centered-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Kartu produk */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .4s ease;
+      width: 100%;
+      max-width: 360px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card:hover { 
+      box-shadow: 0 8px 28px rgba(15,23,42,0.08); 
+      transform: translateY(-6px); 
+    }
+
+    /* Gambar */
+    .product-img-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      background: #f9fafb;
+      padding: 1rem;
+    }
+    .product-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform .25s ease;
+    }
+    .card:hover .product-img { transform: scale(1.05); }
+
+    /* --- Animasi ringan santai --- */
+    .fade-container {
+      opacity: 0;
+      transform: scale(0.98);
+      transition: all 0.5s ease-in-out;
+    }
+    .fade-container.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Efek saat refresh */
+    body.fade-init {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    body.fade-init.loaded {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    :root{ --muted:#6b7280; }
     body { background: #f7f7f8; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
 
-    /* Header / controls */
-    .btn { padding: .5rem 1rem; border-radius: .5rem; }
+    .btn { padding: .5rem 1rem; border-radius: .5rem; transition: background-color 0.2s;}
+    .btn:active { transform: scale(0.98); }
     .muted { color: var(--muted); }
-
-    /* Card */
-    .card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #ececec; box-shadow: 0 2px 8px rgba(2,6,23,0.04); opacity: 0; transform: translateY(10px); transition: all .45s cubic-bezier(.2,.9,.2,1); }
-    .card.show { opacity: 1; transform: translateY(0); }
-    .card:hover { box-shadow: var(--card-shadow); transform: translateY(-6px); }
-
-    /* Image wrapper - contain */
-    .product-img-wrapper { display:flex; align-items:center; justify-content:center; height:220px; background:#f9fafb; }
-    .product-img { max-width:100%; max-height:100%; object-fit:contain; padding:12px; border-radius:8px; transition: transform .25s ease; }
-    .card:hover .product-img { transform: scale(1.03); }
-
-    /* Specs styling */
-    .specs { font-size: .95rem; color: #374151; font-weight: 600; line-height: 1.3; }
-
-    /* Centered grid for animation mode */
-    .centered-grid { display:flex; justify-content:center; align-items:center; min-height:55vh; gap:1.25rem; flex-wrap:wrap; }
-
-    /* Toast (center, white) */
-    .toast { position: fixed; left:50%; top:42%; transform: translate(-50%,-50%) scale(.96); background: #fff; padding: 14px 18px; border-radius: 12px; box-shadow: 0 12px 36px rgba(2,6,23,0.12); opacity:0; pointer-events:none; z-index:80; min-width: 320px; text-align:center; transition: opacity .28s ease, transform .28s ease; }
-    .toast.show { opacity:1; transform: translate(-50%,-50%) scale(1); pointer-events:auto; }
-    .toast.hide { opacity:0; transform: translate(-50%,-50%) scale(.96); }
-
-    /* Social icons */
-    .social-icons img { width:28px; height:28px; transition: transform .22s ease, box-shadow .22s ease, opacity .22s ease; }
-    .social-icons a:hover img { transform: scale(1.12); box-shadow: 0 6px 18px rgba(2,6,23,0.12); opacity: .95; }
+    .muted-xs{ color:var(--muted); font-size:.85rem; }
 
     /* Modal overlay */
-    .modal-overlay{ background: rgba(0,0,0,0.45); }
+    .modal-overlay{ background: rgba(0,0,0,0.55); backdrop-filter: blur(2px); }
 
-    /* Small helpers */
-    .muted-xs{ color:var(--muted); font-size:.85rem; }
-    .center-text{ text-align:center; }
+    /* Social icons */
+    .social-icons img { width:28px; height:28px; transition: transform .22s ease, opacity .22s ease; }
+    .social-icons a:hover img { transform: scale(1.12); opacity: .95; }
+    
+    /* Perbaikan Scrollbar Modal Keranjang */
+    #cartItems::-webkit-scrollbar { width: 6px; }
+    #cartItems::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px;}
+    #cartItems::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 8px;}
+    #cartItems::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
   </style>
 </head>
 <body class="antialiased text-gray-800">
-  <!-- Header -->
-  <header class="bg-white border-b">
-    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+  <header class="bg-white border-b sticky top-0 z-40 shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <img src="foto/ARTHA22.png" alt="logo" class="w-10 h-10 object-cover rounded-md">
+        <img src="foto/ARTHA22.jpg" alt="logo" class="w-10 h-10 object-cover rounded-md" onerror="this.src='https://via.placeholder.com/40'">
         <div>
-          <div class="text-lg font-semibold">Artha Sejahtera</div>
-          <div class="text-sm muted">Komputindo</div>
+          <div class="text-base sm:text-lg font-bold leading-tight">Artha Sejahtera</div>
+          <div class="text-xs sm:text-sm muted">Komputindo</div>
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <button id="cartBtn" class="btn border border-gray-200 bg-white text-sm">Keranjang (<span id="cartCount">0</span>)</button>
+        <button id="cartBtn" class="btn border border-gray-200 bg-white hover:bg-gray-50 text-sm flex items-center gap-2">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          <span id="cartCount" class="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs font-bold">0</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero / Controls -->
-  <section class="container mx-auto px-4 py-8">
-    <div class="bg-white p-6 rounded-lg border border-gray-100 flex flex-col md:flex-row items-center gap-4">
+  <section class="container mx-auto px-4 py-6">
+    <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-100 flex flex-col md:flex-row items-start md:items-center gap-4 shadow-sm">
       <div class="flex-1">
-        <h1 class="text-2xl font-bold">Katalog Produk</h1>
-        <p class="muted">Laptop, printer & aksesoris — pilih sesuai kebutuhan.</p>
+        <h1 class="text-xl sm:text-2xl font-bold">Katalog Produk</h1>
+        <p class="muted text-sm sm:text-base mt-1">Laptop, printer & aksesoris — pilih sesuai kebutuhan.</p>
       </div>
-      <div class="w-full md:w-1/2 flex gap-2">
-        <input id="search" oninput="renderProducts()" type="search" placeholder="Cari produk atau merek..." class="w-full border border-gray-200 p-3 rounded-md" />
-        <button id="toggleModeBtn" onclick="toggleMode()" class="btn border border-gray-200 bg-white text-sm whitespace-nowrap">Mode: Normal 🔁</button>
+      <div class="w-full md:w-auto flex flex-col sm:flex-row gap-2">
+        <input id="search" oninput="renderProducts()" type="search" placeholder="Cari produk atau merek..." class="w-full sm:w-64 border border-gray-200 p-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+        <button id="toggleModeBtn" onclick="toggleMode()" class="btn border border-gray-200 bg-gray-50 hover:bg-gray-100 text-sm whitespace-nowrap font-medium">Mode: Normal 🔁</button>
       </div>
     </div>
   </section>
 
-  <!-- Filters -->
   <section class="container mx-auto px-4 mb-6">
-    <div class="flex flex-wrap gap-3 items-center">
-      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('all')">Semua</button>
-      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('laptop')">Laptop</button>
-      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('printer')">Printer</button>
-      <button class="btn border border-gray-200 bg-white text-sm" onclick="setCategory('aksesoris')">Aksesoris</button>
+    <div class="flex flex-wrap gap-2 items-center">
+      <button class="btn border border-gray-200 bg-white hover:bg-blue-50 focus:bg-blue-50 text-sm" onclick="setCategory('all')">Semua</button>
+      <button class="btn border border-gray-200 bg-white hover:bg-blue-50 focus:bg-blue-50 text-sm" onclick="setCategory('laptop')">Laptop</button>
+      <button class="btn border border-gray-200 bg-white hover:bg-blue-50 focus:bg-blue-50 text-sm" onclick="setCategory('printer')">Printer</button>
+      <button class="btn border border-gray-200 bg-white hover:bg-blue-50 focus:bg-blue-50 text-sm" onclick="setCategory('aksesoris')">Aksesoris</button>
 
-      <select id="brandFilter" onchange="renderProducts(true)" class="ml-auto border border-gray-200 p-2 rounded-md text-sm">
+      <select id="brandFilter" onchange="renderProducts(true)" class="ml-auto border border-gray-200 p-2 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
         <option value="all">Semua Merek</option>
         <option>ASUS</option>
         <option>ACER</option>
@@ -93,30 +182,31 @@
         <option>HP</option>
         <option>LENOVO</option>
         <option>ADVAN</option>
+        <option>CANON</option>
+        <option>ADATA</option>
+        <option>GENERIC</option>
       </select>
     </div>
   </section>
 
-  <!-- Products Grid (3 columns) -->
   <main class="container mx-auto px-4 pb-16">
-    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <div id="productsGrid" class="centered-grid"></div>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t">
+  <footer class="bg-white border-t mt-auto">
     <div class="container mx-auto px-4 py-8 text-sm text-center space-y-3">
-      <p class="font-semibold text-lg">Artha Sejahtera Komputindo</p>
+      <p class="font-bold text-lg text-gray-800">Artha Sejahtera Komputindo</p>
       <p class="muted">Alamat: Simpang Empat Banua Lima, Kabupaten Hulu Sungai Tengah, Kalimantan Selatan</p>
       <p class="muted">Jam Operasional: Senin – Sabtu, 09.00 – 21.00 WITA</p>
       <p class="text-blue-700 font-medium">Terima kasih telah berbelanja di toko kami! Barelaan lahh</p>
 
-      <div class="social-section mt-4">
-        <p class="font-semibold text-base mb-2">Ikuti kami:</p>
-        <div class="social-icons flex justify-center items-center gap-5">
+      <div class="social-section mt-6">
+        <p class="font-semibold text-base mb-3 text-gray-700">Hubungi & Ikuti Kami:</p>
+        <div class="social-icons flex justify-center items-center gap-6">
           <a href="https://instagram.com/artha_sejahtera" target="_blank" title="Instagram" rel="noopener">
             <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg" style="filter: invert(36%) sepia(78%) saturate(5329%) hue-rotate(326deg) brightness(96%) contrast(94%);" alt="Instagram">
           </a>
-          <a href="#" target="_blank" title="Facebook" rel="noopener">
+          <a href="https://www.facebook.com/share/1BqGP8qt6V/" target="_blank" title="Facebook" rel="noopener">
             <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/facebook.svg" style="filter: invert(35%) sepia(95%) saturate(1998%) hue-rotate(201deg) brightness(95%) contrast(90%);" alt="Facebook">
           </a>
           <a href="https://tiktok.com/@artha_sejahtera" target="_blank" title="TikTok" rel="noopener">
@@ -128,9 +218,297 @@
         </div>
       </div>
 
-      <p class="muted text-xs mt-4">&copy; 2025 Artha Sejahtera Komputindo</p>
+      <p class="muted text-xs mt-6">&copy; 2026 Artha Sejahtera Komputindo</p>
     </div>
   </footer>
+
+  <div id="toast" class="toast text-center sm:text-left sm:left-1/2 sm:-translate-x-1/2 sm:bottom-10" role="status" aria-live="polite"></div>
+
+  <div id="cartModal" class="fixed inset-0 hidden z-50 px-4 items-center justify-center">
+    <div id="cartOverlay" class="absolute inset-0 modal-overlay transition-opacity"></div>
+    <div class="relative bg-white rounded-2xl w-full max-w-md p-5 z-10 shadow-2xl flex flex-col max-h-[85vh] transform transition-transform scale-95 opacity-0" id="cartContainer">
+      
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-100">
+        <h2 class="font-bold text-lg text-gray-800">Keranjang Belanja</h2>
+        <button id="closeCartBtn" class="text-gray-400 hover:text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      
+      <div id="cartItems" class="overflow-y-auto flex-1 space-y-4 pr-2">
+        </div>
+      
+      <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col gap-4">
+        <div class="flex justify-between items-center text-lg font-bold">
+          <span class="text-gray-700">Total:</span>
+          <span id="cartTotal" class="text-blue-600">Rp 0</span>
+        </div>
+        <button id="orderBtn" class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold px-4 py-3 rounded-xl transition-colors flex justify-center items-center gap-2 shadow-sm" disabled>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          Pesan via WA
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ---------- DATA PRODUK (LENGKAP) ---------- */
+const products = [
+  // --- LAPTOP ---
+  { id: 1, name: 'ADVAN Soulmate 140P3', category: 'laptop', brand: 'ADVAN', price: 2545000, specs: 'Intel Celeron N4020 / RAM 8GB DDR4 / 128GB eMMC / 14" HD / Windows 11', image: 'foto/advan1.png' },
+  { id: 2, name: 'AXIOO Hype 1', category: 'laptop', brand: 'AXIOO', price: 2700000, specs: 'Intel N4020 / RAM 4GB DDR4 / SSD 128GB / 14" HD / DOS', image: 'foto/axioo1.jpg' },
+  { id: 3, name: 'ADVAN TBook N100', category: 'laptop', brand: 'ADVAN', price: 2930000, specs: 'Intel Core N100 / RAM 4GB DDR4 / 128GB eMMC / 14" HD / Windows 11', image: 'foto/advan2.jpg' },
+  { id: 11, name: 'ASUS Vivobook Go 14', category: 'laptop', brand: 'ASUS', price: 6250000, specs: 'AMD Ryzen 3 7320U / RAM 8GB LPDDR5 / SSD 512GB / 14" FHD / Windows 11 + OHS', image: 'foto/asus1.jpg' },
+  { id: 12, name: 'ACER Aspire 3 Slim', category: 'laptop', brand: 'ACER', price: 5850000, specs: 'Intel Core i3-1215U / RAM 8GB DDR4 / SSD 512GB / 14" FHD / Windows 11', image: 'foto/acer1.jpg' },
+  { id: 13, name: 'LENOVO IdeaPad Slim 3', category: 'laptop', brand: 'LENOVO', price: 7400000, specs: 'Intel Core i5-1235U / RAM 8GB DDR4 / SSD 512GB / 14" FHD IPS / Windows 11', image: 'foto/lenovo1.jpg' },
+
+  // --- PRINTER ---
+  { id: 9, name: 'Printer Canon PIXMA MG2570S', category: 'printer', brand: 'CANON', price: 1200000, specs: 'Print, Scan, Copy / Compact Design / USB Connectivity', image: 'foto/canon1.jpg' },
+  { id: 14, name: 'HP Smart Tank 515', category: 'printer', brand: 'HP', price: 2850000, specs: 'Ink Tank System / WiFi Wireless / Print, Scan, Copy / High Volume Printing', image: 'foto/hp-printer.jpg' },
+
+  // --- AKSESORIS & HARDWARE ---
+  { id: 10, name: 'Mouse Wireless Logi', category: 'aksesoris', brand: 'GENERIC', price: 95000, specs: '2.4GHz Wireless / 1200 DPI / Jangkauan 10m', image: 'foto/mouse1.jpg' },
+  { id: 15, name: 'RAM ADATA DDR5 16GB', category: 'aksesoris', brand: 'ADATA', price: 1150000, specs: 'Memory PC Desktop / 4800MHz / Low Voltage / High Performance', image: 'foto/ram-adata.jpg' },
+  { id: 16, name: 'SSD NVMe Gen4 512GB', category: 'aksesoris', brand: 'GENERIC', price: 650000, specs: 'Read up to 3500MB/s / M.2 2280 / High Speed Storage', image: 'foto/ssd.jpg' }
+];
+
+/* ---------- STATE ---------- */
+const state = {
+  cart: [],
+  mode: 'normal',
+  category: 'all',
+  brand: 'all',
+  interval: null
+};
+
+/* ---------- TOOLS ---------- */
+const toastEl = document.getElementById('toast');
+function showToast(msg, type='success'){
+  toastEl.textContent = msg;
+  toastEl.className = `toast show ${type}`;
+  clearTimeout(toastEl._timer);
+  toastEl._timer = setTimeout(()=>toastEl.classList.remove('show'), 2500);
+}
+
+function formatRupiah(n){ return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+/* ---------- FILTER ---------- */
+function getFilteredProducts(){
+  const search = document.getElementById('search').value.toLowerCase();
+  return products.filter(p=>{
+    const matchCat = state.category==='all' || p.category===state.category;
+    const matchBrand = state.brand==='all' || p.brand.toUpperCase()===state.brand.toUpperCase();
+    const matchSearch = p.name.toLowerCase().includes(search) || p.specs.toLowerCase().includes(search);
+    return matchCat && matchBrand && matchSearch;
+  });
+}
+
+function setCategory(cat){
+  state.category = cat;
+  renderProducts(true);
+}
+
+/* ---------- CARD ---------- */
+function getCardHTML(p){
+  return `
+  <article class='card flex flex-col justify-between'>
+    <div>
+      <div class='product-img-wrapper'>
+        <img src='${p.image}' alt='${p.name}' class='product-img' onerror="this.src='https://via.placeholder.com/200x150?text=No+Image'"/>
+      </div>
+      <div class='p-4 md:p-5'>
+        <h3 class='font-bold text-base md:text-lg mb-1 leading-tight text-gray-800'>${p.name}</h3>
+        <p class='muted-xs mb-2 text-blue-600 font-medium'>${p.brand} • ${p.category.toUpperCase()}</p>
+        <p class='text-sm text-gray-600 mb-4 line-clamp-3 leading-relaxed'>${p.specs}</p>
+      </div>
+    </div>
+    <div class='p-4 md:p-5 pt-0 mt-auto'>
+      <div class='flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3'>
+        <span class='font-bold text-lg text-gray-900'>${formatRupiah(p.price)}</span>
+        <button onclick='addToCart(${p.id})' class='w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-4 py-2 rounded-lg transition-colors shadow-sm'>Tambah</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ---------- RENDER ---------- */
+function renderProducts(withFade=false){
+  const grid = document.getElementById('productsGrid');
+  if(!grid) return;
+  const filtered = getFilteredProducts();
+  grid.className = "centered-grid fade-container";
+
+  if(withFade){ grid.classList.remove('show'); }
+
+  setTimeout(()=>{
+    if(state.mode==='normal'){
+      clearInterval(state.interval);
+      if(filtered.length===0){
+        grid.innerHTML = '<div class="col-span-full text-center muted py-16">Tidak ada produk sesuai filter.</div>';
+      } else {
+        grid.innerHTML = filtered.map(p=>getCardHTML(p)).join('');
+        grid.querySelectorAll('.card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'), i*50));
+      }
+      grid.classList.add('show');
+      return;
+    }
+
+    // --- MODE ANIMASI ---
+    let index = 0;
+    const showNext = ()=>{
+      if(filtered.length===0){
+        grid.innerHTML='<div class="col-span-full text-center muted py-16">Tidak ada produk sesuai filter.</div>';
+        return;
+      }
+      const group=[];
+      const itemsToShow = window.innerWidth <= 600 ? 1 : (window.innerWidth <= 900 ? 2 : 3);
+      
+      for(let i=0; i<itemsToShow; i++){ group.push(filtered[(index+i)%filtered.length]); }
+      grid.innerHTML=group.map(p=>getCardHTML(p)).join('');
+      const cards=grid.querySelectorAll('.card');
+      cards.forEach(c=>c.classList.remove('show'));
+      void grid.offsetWidth;
+      cards.forEach((c,i)=>setTimeout(()=>c.classList.add('show'), i*120));
+      index=(index+itemsToShow)%filtered.length;
+    };
+    showNext();
+    clearInterval(state.interval);
+    state.interval=setInterval(showNext,4000);
+    grid.classList.add('show');
+  }, withFade?200:0);
+}
+
+/* ---------- TOGGLE MODE ---------- */
+function toggleMode(){
+  state.mode = state.mode==='normal'?'animasi':'normal';
+  document.getElementById('toggleModeBtn').textContent =
+    state.mode==='normal'?'Mode: Normal 🔁':'Mode: Animasi ✨';
+  renderProducts(true);
+}
+
+/* ---------- KERANJANG ---------- */
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  const found = state.cart.find(i=>i.id===id);
+  if(found) found.qty++;
+  else state.cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+  updateCartUI();
+  showToast(`${p.name} ditambahkan!`, 'success');
+}
+function incQty(id){ const it=state.cart.find(i=>i.id===id); if(it){ it.qty++; updateCartUI(); } }
+function decQty(id){ const it=state.cart.find(i=>i.id===id); if(it){ it.qty=Math.max(1,it.qty-1); updateCartUI(); } }
+function removeItem(id){
+  state.cart = state.cart.filter(i=>i.id!==id);
+  updateCartUI();
+}
+
+function updateCartUI(){
+  const cartEl = document.getElementById('cartItems');
+  cartEl.innerHTML='';
   
+  if(state.cart.length === 0) {
+      cartEl.innerHTML = `<div class="text-center text-gray-400 py-8"><svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg><p>Keranjang masih kosong</p></div>`;
+  } else {
+      state.cart.forEach(it=>{
+        const row=document.createElement('div');
+        row.className='flex items-start justify-between gap-3 bg-white p-3 rounded-xl border border-gray-100 shadow-sm';
+        row.innerHTML=`
+          <div class='flex-1 pr-2'>
+            <div class='text-sm font-semibold text-gray-800 leading-tight'>${it.name}</div>
+            <div class='text-xs text-blue-600 font-medium mt-1'>${formatRupiah(it.price * it.qty)}</div>
+          </div>
+          <div class='flex flex-col items-end gap-2'>
+            <div class='flex items-center bg-gray-50 rounded-lg border border-gray-200'>
+              <button onclick='decQty(${it.id})' class='px-3 py-1.5 text-gray-600 hover:bg-gray-100 font-bold rounded-l-lg transition-colors'>-</button>
+              <span class='text-sm font-bold w-6 text-center text-gray-800'>${it.qty}</span>
+              <button onclick='incQty(${it.id})' class='px-3 py-1.5 text-gray-600 hover:bg-gray-100 font-bold rounded-r-lg transition-colors'>+</button>
+            </div>
+            <button onclick='removeItem(${it.id})' class='text-[11px] text-red-500 hover:text-red-700 font-semibold px-1 uppercase tracking-wider'>Hapus</button>
+          </div>`;
+        cartEl.appendChild(row);
+      });
+  }
+
+  const totalQty = state.cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartCount').textContent = totalQty;
+  
+  const cartBadge = document.getElementById('cartCount');
+  cartBadge.classList.add('scale-125');
+  setTimeout(()=>cartBadge.classList.remove('scale-125'), 200);
+
+  document.getElementById('cartTotal').textContent = formatRupiah(state.cart.reduce((s,i)=>s+i.price*i.qty,0));
+  document.getElementById('orderBtn').disabled = state.cart.length===0;
+
+  localStorage.setItem('artha_cart', JSON.stringify(state.cart));
+}
+
+/* ---------- MODAL KERANJANG ---------- */
+const cartModal = document.getElementById('cartModal');
+const cartOverlay = document.getElementById('cartOverlay');
+const cartContainer = document.getElementById('cartContainer');
+
+document.getElementById('cartBtn').addEventListener('click', toggleCart);
+document.getElementById('closeCartBtn').addEventListener('click', toggleCart);
+cartOverlay.addEventListener('click', toggleCart);
+
+function toggleCart(){
+  if(cartModal.classList.contains('hidden')){
+    cartModal.classList.remove('hidden');
+    cartModal.classList.add('flex');
+    document.body.style.overflow='hidden';
+    updateCartUI();
+    
+    setTimeout(() => {
+        cartContainer.classList.remove('scale-95', 'opacity-0');
+        cartContainer.classList.add('scale-100', 'opacity-100');
+    }, 10);
+
+  } else {
+    cartContainer.classList.remove('scale-100', 'opacity-100');
+    cartContainer.classList.add('scale-95', 'opacity-0');
+    
+    setTimeout(() => {
+        cartModal.classList.add('hidden');
+        cartModal.classList.remove('flex');
+        document.body.style.overflow='';
+    }, 200);
+  }
+}
+
+/* ---------- PESAN VIA WHATSAPP ---------- */
+document.getElementById('orderBtn').addEventListener('click', ()=>{
+  if(state.cart.length===0) return;
+  const lines = state.cart.map(i=>`• ${i.qty}× ${i.name} — *${formatRupiah(i.price*i.qty)}*`);
+  const total = formatRupiah(state.cart.reduce((s,i)=>s+i.price*i.qty,0));
+  const text = `Halo Artha Sejahtera, saya ingin memesan:\n\n${lines.join('\n')}\n\n*Total Belanja: ${total}*\n\nMohon informasi ketersediaan dan pembayarannya. Terima kasih!`;
+  window.open('https://wa.me/6281254140777?text='+encodeURIComponent(text),'_blank');
+});
+
+/* ---------- BRAND FILTER ---------- */
+document.getElementById('brandFilter').addEventListener('change', e=>{
+  state.brand = e.target.value;
+  renderProducts(true);
+});
+
+/* ---------- INISIALISASI AWAL ---------- */
+window.addEventListener('DOMContentLoaded', ()=>{
+  document.body.classList.add('fade-init');
+  setTimeout(()=>document.body.classList.add('loaded'), 100);
+  
+  const savedCart = localStorage.getItem('artha_cart');
+  if(savedCart) {
+      try {
+          state.cart = JSON.parse(savedCart);
+          document.getElementById('cartCount').textContent = state.cart.reduce((s,i)=>s+i.qty,0);
+      } catch(e) {
+          console.error("Gagal membaca Local Storage");
+      }
+  }
+
+  renderProducts(true);
+});
+</script>
 </body>
 </html>
